@@ -838,6 +838,18 @@ $(function () {
             });
         }
 
+        // ===== Export XLSX ikutin filter aktif =====
+        if (isAdmin) {
+            $('#btn-export').on('click', function (e) {
+                e.preventDefault();
+                const params = new URLSearchParams();
+                if (currentParams.search) params.set('search', currentParams.search);
+                if (currentParams.status) params.set('status', currentParams.status);
+
+                window.location.href = $(this).attr('href') + (params.toString() ? '?' + params.toString() : '');
+            });
+        }
+
         // ===== Load pertama kali =====
         $('#search-input').val(currentParams.search || '');
         loadList(currentParams);

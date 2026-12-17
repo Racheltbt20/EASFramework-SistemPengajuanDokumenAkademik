@@ -21,6 +21,7 @@ Route::middleware(['auth', 'nocache'])->group(function () {
         Route::delete('/jenis-surat/{jenisSurat}', [JenisSuratController::class, 'destroy'])->name('jenis-surat.destroy');
 
         Route::patch('/pengajuan-surat/{pengajuan}/status', [PengajuanSuratController::class, 'updateStatus'])->name('pengajuan-surat.update-status');
+        Route::get('/pengajuan-surat/export', [PengajuanSuratController::class, 'exportXlsx'])->name('pengajuan-surat.export');
     });
 
     // Pengajuan surat — index bisa diakses admin & mahasiswa

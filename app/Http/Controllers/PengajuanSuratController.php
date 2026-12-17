@@ -6,6 +6,8 @@ use App\Models\PengajuanSurat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Exports\PengajuanSuratExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PengajuanSuratController extends Controller
 {
@@ -139,5 +141,15 @@ class PengajuanSuratController extends Controller
         $filename = 'surat-' . str_replace(' ', '-', strtolower($pengajuan->jenisSurat->kode)) . '-' . $pengajuan->student->npm . '.pdf';
 
         return $pdf->download($filename);
+    }
+
+    public function exportXlsx(Request $request)
+    {
+        $export = new PengajuanSuratExport(
+            search: $request->query('search'),
+            status: $request->query('status'),
+        );
+
+        return Excel::download($export, 'laporan-pengajuan-surat-' . now()->format('Y-m-d') . '.xlsx');
     }
 }

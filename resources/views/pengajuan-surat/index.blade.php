@@ -13,11 +13,15 @@
             {{ $isAdmin ? 'Pengajuan Surat Mahasiswa' : 'Pengajuan Surat Saya' }}
         </h1>
 
-        @unless ($isAdmin)
+        @if ($isAdmin)
+            <a id="btn-export" href="{{ route('pengajuan-surat.export') }}" class="inline-flex items-center gap-2 bg-slate-700 hover:bg-slate-800 transition text-white px-4 py-2 rounded-xl text-sm font-medium">
+                Export XLSX
+            </a>
+        @else
             <x-button type="button" id="btn-tambah" variant="primary">
                 + Ajukan Surat
             </x-button>
-        @endunless
+        @endif
     </div>
 
     <div id="alert-container"></div>
