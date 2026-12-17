@@ -1,7 +1,7 @@
 <nav class="bg-white border-b border-slate-200 shadow-sm relative">
     <div class="max-w-5xl mx-auto px-8 py-3 grid grid-cols-3 items-center">
 
-        <span class="font-bold text-slate-800 justify-self-start">Manajemen Data Mahasiswa</span>
+        <span class="font-bold text-slate-800 justify-self-start">Sistem Pengajuan Surat Akademik</span>
 
         <div class="flex items-center gap-2 justify-self-center">
             <a href="{{ route('dashboard') }}"
@@ -9,10 +9,24 @@
                     {{ request()->routeIs('dashboard') ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dashboard
             </a>
-            <a href="{{ route('students.index') }}"
+
+            @if (auth()->user()->role === 'admin')
+                <a href="{{ route('students.index') }}"
+                class="px-3 py-2 rounded-lg text-sm font-medium transition
+                        {{ request()->routeIs('students.*') ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100' }}">
+                    Data Mahasiswa
+                </a>
+                <a href="{{ route('jenis-surat.index') }}"
+                class="px-3 py-2 rounded-lg text-sm font-medium transition
+                        {{ request()->routeIs('jenis-surat.*') ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100' }}">
+                    Jenis Surat
+                </a>
+            @endif
+
+            <a href="{{ route('pengajuan-surat.index') }}"
             class="px-3 py-2 rounded-lg text-sm font-medium transition
-                    {{ request()->routeIs('students.*') ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100' }}">
-                Daftar Mahasiswa
+                    {{ request()->routeIs('pengajuan-surat.*') ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100' }}">
+                {{ auth()->user()->role === 'admin' ? 'Pengajuan Surat' : 'Ajukan Surat' }}
             </a>
         </div>
 

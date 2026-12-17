@@ -10,8 +10,9 @@ class PengajuanSuratController extends Controller
 {
     public function index(Request $request)
     {
+        $user = Auth::user();
+
         if ($request->ajax()) {
-            $user = Auth::user();
             $query = PengajuanSurat::with(['student', 'jenisSurat']);
 
             if ($user->role === 'mahasiswa') {
@@ -55,7 +56,11 @@ class PengajuanSuratController extends Controller
             ]);
         }
 
-        return view('pengajuan-surat.index');
+        return view('pengajuan-surat.index', [
+            'jenisSuratList' => $user->role === 'mahasiswa'
+                ? \App\Models\JenisSurat::orderBy('nama')->get()
+                : collect(),
+        ]);
     }
 
     public function store(Request $request)
