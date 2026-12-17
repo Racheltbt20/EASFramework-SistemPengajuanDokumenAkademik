@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PengajuanSurat;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class PengajuanSuratController extends Controller
+{
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            $user = Auth::user();
+            $query = PengajuanSurat::with(['student', 'jenisSurat']);
+
+            if ($user->role === 'mahasiswa') {
+                $query->where('student_id', $user->student->id);
+            }
+
+            $search = $request->query('search');
+            $status = $request->query('status');
+            $sortable = ['created_at', 'status'];
+            $sort = $request->query('sort');
+            $direction = $request->query('direction');
+
+            $query->when($search, function ($q) use ($search) {
+                $q->whereHas('student', function ($q2) use ($search) {
+                    $q2->where('nama', 'like', "%{$search}%")
+                       ->orWhere('npm', 'like', "%{$search}%");
+                });
+            });
+
+            $query->when($status, fn ($q) => $q->where('status', $status));
+
+            if (in_array($sort, $sortable) && in_array($direction, ['asc', 'desc'])) {
+                $query->orderBy($sort, $direction);
+            } else {
+                $query->latest();
+            }
+
+            $pengajuan = $query->paginate(10);
+
+            return response()->json([
+                'data' => $pengajuan->items(),
+                'current_page' => $pengajuan->currentPage(),
+                'last_page' => $pengajuan->lastPage(),
+                'per_page' => $pengajuan->perPage(),
+                'total' => $pengajuan->total(),
+                'sort' => $sort,
+                'direction' => $direction,
+                'search' => $search,
+                'status' => $status,
+                'role' => $user->role,
+            ]);
+        }
+
+        return view('pengajuan-surat.index');
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'jenis_surat_id' => 'required|exists:jenis_surat,id',
+            'keperluan' => 'required|string|max:500',
+        ]);
+
+        $student = Auth::user()->student;
+
+        $pengajuan = PengajuanSurat::create([
+            ...$data,
+            'student_id' => $student->id,
+            'status' => 'diajukan',
+        ]);
+
+        return response()->json([
+            'message' => 'Pengajuan surat berhasil dikirim!',
+            'data' => $pengajuan->load(['student', 'jenisSurat']),
+        ], 201);
+    }
+
+    public function updateStatus(Request $request, PengajuanSurat $pengajuan)
+    {
+        $data = $request->validate([
+            'status' => 'required|in:diproses,disetujui,ditolak',
+            'catatan_admin' => 'nullable|string|max:500',
+        ]);
+
+        if ($data['status'] === 'disetujui' && !$pengajuan->nomor_surat) {
+            $data['nomor_surat'] = $this->generateNomorSurat($pengajuan);
+        }
+
+        $data['tanggal_diproses'] = now();
+
+        $pengajuan->update($data);
+
+        return response()->json([
+            'message' => 'Status pengajuan berhasil diperbarui!',
+            'data' => $pengajuan->fresh(['student', 'jenisSurat']),
+        ]);
+    }
+
+    private function generateNomorSurat(PengajuanSurat $pengajuan): string
+    {
+        $urut = PengajuanSurat::whereNotNull('nomor_surat')->count() + 1;
+        return sprintf('%03d/SURAT/%s', $urut, now()->format('Y'));
+    }
+}
