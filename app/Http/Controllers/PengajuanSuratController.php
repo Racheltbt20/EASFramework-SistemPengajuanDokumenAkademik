@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PengajuanSurat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PengajuanSuratController extends Controller
 {
@@ -86,12 +87,18 @@ class PengajuanSuratController extends Controller
 
     public function updateStatus(Request $request, PengajuanSurat $pengajuan)
     {
+        if ($pengajuan->status !== 'diajukan') {
+            return response()->json([
+                'message' => 'Pengajuan ini sudah diproses sebelumnya dan tidak bisa diubah lagi.',
+            ], 422);
+        }
+
         $data = $request->validate([
-            'status' => 'required|in:diproses,disetujui,ditolak',
+            'status' => 'required|in:disetujui,ditolak',
             'catatan_admin' => 'nullable|string|max:500',
         ]);
 
-        if ($data['status'] === 'disetujui' && !$pengajuan->nomor_surat) {
+        if ($data['status'] === 'disetujui') {
             $data['nomor_surat'] = $this->generateNomorSurat($pengajuan);
         }
 
@@ -109,5 +116,28 @@ class PengajuanSuratController extends Controller
     {
         $urut = PengajuanSurat::whereNotNull('nomor_surat')->count() + 1;
         return sprintf('%03d/SURAT/%s', $urut, now()->format('Y'));
+    }
+
+    public function downloadSurat(PengajuanSurat $pengajuan)
+    {
+        $user = Auth::user();
+
+        if ($user->role === 'mahasiswa') {
+            if (!$user->student || $pengajuan->student_id !== $user->student->id) {
+                abort(403);
+            }
+        }
+
+        if ($pengajuan->status !== 'disetujui') {
+            abort(404, 'Surat belum disetujui.');
+        }
+
+        $pdf = Pdf::loadView('surat.template', [
+            'pengajuan' => $pengajuan->load(['student', 'jenisSurat']),
+        ]);
+
+        $filename = 'surat-' . str_replace(' ', '-', strtolower($pengajuan->jenisSurat->kode)) . '-' . $pengajuan->student->npm . '.pdf';
+
+        return $pdf->download($filename);
     }
 }

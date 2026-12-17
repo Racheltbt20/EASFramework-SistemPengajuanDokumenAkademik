@@ -549,6 +549,7 @@ $(function () {
         const indexUrl = $list.data('url');
         const storeUrl = $list.data('store-url');
         const statusUrlTemplate = $list.data('status-url');
+        const downloadUrlTemplate = $list.data('download-url');
 
         const $pengajuanModal = $('#pengajuan-modal');
         const $prosesModal = $('#proses-modal');
@@ -563,14 +564,12 @@ $(function () {
 
         const statusLabel = {
             diajukan: 'Diajukan',
-            diproses: 'Diproses',
             disetujui: 'Disetujui',
             ditolak: 'Ditolak',
         };
 
         const statusBadge = {
             diajukan: 'bg-amber-50 text-amber-700',
-            diproses: 'bg-blue-50 text-blue-700',
             disetujui: 'bg-emerald-50 text-emerald-700',
             ditolak: 'bg-rose-50 text-rose-700',
         };
@@ -627,15 +626,27 @@ $(function () {
 
                 $tr.append($('<td class="px-4 py-2">').text(new Date(p.created_at).toLocaleDateString('id-ID')));
 
-                const $aksi = $('<td class="px-4 py-2 text-center">');
-                if (isAdmin) {
-                    $aksi.append(
+                const $aksi = $('<td class="px-4 py-2 text-center"><div class="flex gap-2 justify-center"></div></td>');
+                const $aksiInner = $aksi.find('div');
+
+                if (isAdmin && p.status === 'diajukan') {
+                    $aksiInner.append(
                         $('<button type="button" class="btn-proses px-3 py-1 rounded-lg bg-teal-50 text-teal-600 hover:bg-teal-100 text-sm">Proses</button>')
                             .data('id', p.id)
                     );
-                } else {
-                    $aksi.html('<span class="text-slate-300 text-sm">-</span>');
                 }
+
+                if (p.status === 'disetujui') {
+                    $aksiInner.append(
+                        $('<a target="_blank" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm">Unduh PDF</a>')
+                            .attr('href', downloadUrlTemplate.replace(':id', p.id))
+                    );
+                }
+
+                if ($aksiInner.children().length === 0) {
+                    $aksiInner.html('<span class="text-slate-300 text-sm">-</span>');
+                }
+
                 $tr.append($aksi);
 
                 $rows.append($tr);
@@ -784,7 +795,7 @@ $(function () {
                 $('#proses-npm').text(p.student.npm);
                 $('#proses-jenis').text(p.jenis_surat.nama);
                 $('#proses-keperluan').text(p.keperluan);
-                $('#proses-status').val(p.status === 'diajukan' ? 'diproses' : p.status);
+                $('#proses-status').val('disetujui');
                 $('#catatan_admin').val(p.catatan_admin || '');
                 $('.field-error').addClass('hidden').text('');
 

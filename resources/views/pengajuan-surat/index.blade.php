@@ -28,6 +28,7 @@
         data-url="{{ route('pengajuan-surat.index') }}"
         data-store-url="{{ route('pengajuan-surat.store') }}"
         data-status-url="{{ route('pengajuan-surat.update-status', ':id') }}"
+        data-download-url="{{ route('pengajuan-surat.download', ':id') }}"
     >
         <form id="search-form" class="mb-4 flex gap-2 flex-wrap items-center">
             <input
@@ -44,7 +45,6 @@
                 <select id="status-filter" class="border border-slate-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500">
                     <option value="">Semua Status</option>
                     <option value="diajukan">Diajukan</option>
-                    <option value="diproses">Diproses</option>
                     <option value="disetujui">Disetujui</option>
                     <option value="ditolak">Ditolak</option>
                 </select>
@@ -138,7 +138,6 @@
                     <div class="mb-4">
                         <label for="proses-status" class="block text-base font-medium mb-2 text-slate-700">Status</label>
                         <select id="proses-status" name="status" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500">
-                            <option value="diproses">Diproses</option>
                             <option value="disetujui">Disetujui</option>
                             <option value="ditolak">Ditolak</option>
                         </select>

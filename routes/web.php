@@ -25,6 +25,7 @@ Route::middleware(['auth', 'nocache'])->group(function () {
 
     // Pengajuan surat — index bisa diakses admin & mahasiswa
     Route::get('/pengajuan-surat', [PengajuanSuratController::class, 'index'])->name('pengajuan-surat.index');
+    Route::get('/pengajuan-surat/{pengajuan}/download', [PengajuanSuratController::class, 'downloadSurat'])->name('pengajuan-surat.download');    
 
     // Store cuma mahasiswa yang boleh ajukan surat
     Route::middleware('role:mahasiswa')->group(function () {
