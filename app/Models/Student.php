@@ -11,9 +11,20 @@ class Student extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'npm',
         'nama',
         'jurusan',
         'angkatan',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function pengajuanSurat()
+    {
+        return $this->hasMany(PengajuanSurat::class);
+    }
 }
