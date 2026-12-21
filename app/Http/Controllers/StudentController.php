@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StudentController extends Controller
 {
-
     public function index(Request $request)
     {
         if ($request->ajax()) {
@@ -49,7 +50,7 @@ class StudentController extends Controller
 
     public function create()
     {
-        
+
     }
 
     public function store(Request $request)
@@ -61,22 +62,34 @@ class StudentController extends Controller
             'angkatan' => 'required|digits:4',
         ]);
 
-        $student = Student::create($data);
+        $student = DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['nama'],
+                'email' => $data['npm'] . '@mahasiswa.test',
+                'password' => $data['npm'],
+                'role' => 'mahasiswa',
+            ]);
+
+            return Student::create([
+                ...$data,
+                'user_id' => $user->id,
+            ]);
+        });
 
         return response()->json([
-            'message' => 'Data Mahasiswa berhasil ditambahkan!',
+            'message' => 'Data Mahasiswa berhasil ditambahkan! Akun login dibuat otomatis (password = NPM).',
             'data' => $student,
         ], 201);
     }
 
     public function show(string $id)
     {
- 
+
     }
 
     public function edit(Student $student)
     {
-        
+
     }
 
     public function update(Request $request, Student $student)
@@ -88,7 +101,16 @@ class StudentController extends Controller
             'angkatan' => 'required|digits:4',
         ]);
 
-        $student->update($data);
+        DB::transaction(function () use ($data, $student) {
+            $student->update($data);
+
+            if ($student->user) {
+                $student->user->update([
+                    'name' => $data['nama'],
+                    'email' => $data['npm'] . '@mahasiswa.test',
+                ]);
+            }
+        });
 
         return response()->json([
             'message' => 'Data Mahasiswa berhasil diperbarui!',
@@ -98,7 +120,10 @@ class StudentController extends Controller
 
     public function destroy(Request $request, Student $student)
     {
-        $student->delete();
+        DB::transaction(function () use ($student) {
+            $student->user?->delete();
+            $student->delete();
+        });
 
         return response()->json(['message' => 'Data Mahasiswa berhasil dihapus!']);
     }
