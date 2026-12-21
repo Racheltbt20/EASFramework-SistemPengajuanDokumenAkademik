@@ -96,15 +96,19 @@
         </div>
     </div>
 
+    {{-- Modal konfirmasi hapus --}}
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
-            <h2 class="text-lg font-semibold text-slate-800 mb-3">Hapus Mahasiswa?</h2>
-            <p id="hapus-nama" class="font-semibold text-slate-800"></p>
-            <p id="hapus-npm" class="text-sm text-slate-500 mb-4"></p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-6">Data mahasiswa akan diarsipkan dan akun login akan dihapus. Seluruh riwayat pengajuan surat tetap tersimpan.</p>
-            <div class="flex justify-center gap-2">
-                <x-button type="button" id="confirm-cancel" variant="secondary">Batal</x-button>
-                <x-button type="button" id="confirm-delete" variant="danger">Hapus</x-button>
+        <div class="w-full max-w-md rounded-xl bg-white shadow-xl p-6 sm:p-8">
+            <h2 class="text-lg font-semibold text-slate-800">Hapus Mahasiswa dan Akunnya?</h2>
+
+            <div class="mt-5">
+                <p id="hapus-nama" class="font-medium text-slate-800"></p>
+                <p id="hapus-npm" class="mt-1 text-sm text-slate-500"></p>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-8">
+                <button type="button" id="confirm-cancel" class="px-5 py-2 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer transition">Batal</button>
+                <button type="button" id="confirm-delete" class="px-5 py-2 rounded-md bg-rose-600 text-sm font-medium text-white hover:bg-rose-700 cursor-pointer transition">Hapus</button>
             </div>
         </div>
     </div>
