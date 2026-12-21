@@ -25,14 +25,14 @@ class PengajuanSurat extends Model
     protected $casts = [
         'tanggal_diproses' => 'datetime',
     ];
-
+    
     public function student()
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(Student::class)->withTrashed();
     }
 
     public function jenisSurat()
     {
-        return $this->belongsTo(JenisSurat::class);
+        return $this->belongsTo(JenisSurat::class)->withTrashed();
     }
 }

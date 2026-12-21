@@ -101,7 +101,7 @@
             <h2 class="text-lg font-semibold text-slate-800 mb-3">Hapus Mahasiswa?</h2>
             <p id="hapus-nama" class="font-semibold text-slate-800"></p>
             <p id="hapus-npm" class="text-sm text-slate-500 mb-4"></p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-6">Akun dan seluruh riwayat pengajuan surat mahasiswa ini akan ikut terhapus. Tindakan ini tidak dapat dibatalkan.</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">Data mahasiswa akan diarsipkan dan akun login akan dihapus. Seluruh riwayat pengajuan surat tetap tersimpan.</p>
             <div class="flex justify-center gap-2">
                 <x-button type="button" id="confirm-cancel" variant="secondary">Batal</x-button>
                 <x-button type="button" id="confirm-delete" variant="danger">Hapus</x-button>

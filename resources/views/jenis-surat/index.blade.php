@@ -76,7 +76,7 @@
         <div class="bg-white rounded-xl shadow-xl w-full max-w-sm p-6 text-center">
             <h2 class="text-lg font-semibold text-slate-800 mb-3">Hapus Jenis Surat?</h2>
             <p id="hapus-nama-surat" class="font-semibold text-slate-800 mb-4"></p>
-            <p class="text-sm text-slate-600 leading-relaxed mb-6">Seluruh riwayat pengajuan yang menggunakan jenis surat ini akan ikut terhapus. Tindakan ini tidak dapat dibatalkan.</p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">Jenis surat ini tidak akan tersedia untuk pengajuan baru. Seluruh riwayat pengajuan sebelumnya tetap tersimpan.</p>
             <div class="flex justify-center gap-2">
                 <x-button type="button" id="confirm-cancel" variant="secondary">Batal</x-button>
                 <x-button type="button" id="confirm-delete" variant="danger">Hapus</x-button>

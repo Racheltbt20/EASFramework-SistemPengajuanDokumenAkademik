@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\PengajuanSuratExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Validation\Rule;
 
 class PengajuanSuratController extends Controller
 {
@@ -69,7 +70,7 @@ class PengajuanSuratController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'jenis_surat_id' => 'required|exists:jenis_surat,id',
+            'jenis_surat_id' => ['required', 'integer', Rule::exists('jenis_surat', 'id')->whereNull('deleted_at')],
             'keperluan' => 'required|string|max:500',
         ]);
 
