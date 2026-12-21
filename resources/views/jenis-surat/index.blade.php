@@ -28,7 +28,7 @@
                     <th class="px-4 py-2 text-left">No</th>
                     <x-sort-header column="nama" label="Nama" />
                     <x-sort-header column="kode" label="Kode" />
-                    <th class="px-4 py-2 text-left">Deskripsi</th>
+                    <th class="px-4 py-2 text-left">Pernyataan</th>
                     <th class="px-4 py-2 text-center">Aksi</th>
                 </tr>
             </thead>
@@ -71,9 +71,9 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="deskripsi" class="block text-base font-medium mb-2 text-slate-700">Deskripsi</label>
-                    <textarea id="deskripsi" name="deskripsi" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
-                    <p class="field-error hidden text-rose-600 text-sm mt-1" data-field="deskripsi"></p>
+                    <label for="pernyataan" class="block text-base font-medium mb-2 text-slate-700">Pernyataan</label>
+                    <textarea id="pernyataan" name="pernyataan" rows="4" placeholder="adalah benar mahasiswa aktif pada ... Surat ini diajukan untuk keperluan:" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                    <p class="field-error hidden text-rose-600 text-sm mt-1" data-field="pernyataan"></p>
                 </div>
 
                 <div class="flex justify-end gap-2 mt-6">

@@ -33,10 +33,7 @@
         <tr><td>Angkatan</td><td>: {{ $pengajuan->student->angkatan }}</td></tr>
     </table>
 
-    <p>
-        adalah benar mahasiswa aktif pada Fakultas Ilmu Komputer, Universitas Contoh.
-        Surat ini diajukan untuk keperluan:
-    </p>
+    <p>{{ $pengajuan->jenisSurat->pernyataan }}</p>
 
     <p style="margin-left: 20px; font-style: italic;">{{ $pengajuan->keperluan }}</p>
 

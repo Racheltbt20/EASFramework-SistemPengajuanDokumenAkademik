@@ -14,7 +14,7 @@ class JenisSurat extends Model
     protected $fillable = [
         'nama',
         'kode',
-        'deskripsi',
+        'pernyataan',
     ];
 
     public function pengajuanSurat()

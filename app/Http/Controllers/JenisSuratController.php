@@ -50,7 +50,7 @@ class JenisSuratController extends Controller
         $data = $request->validate([
             'nama' => 'required|string|max:100',
             'kode' => 'required|string|max:50|alpha_dash|unique:jenis_surat,kode',
-            'deskripsi' => 'nullable|string|max:255',
+            'pernyataan' => 'required|string|max:250',
         ]);
 
         $jenisSurat = JenisSurat::create($data);
@@ -66,7 +66,7 @@ class JenisSuratController extends Controller
         $data = $request->validate([
             'nama' => 'required|string|max:100',
             'kode' => 'required|string|max:50|alpha_dash|unique:jenis_surat,kode,' . $jenisSurat->id,
-            'deskripsi' => 'nullable|string|max:255',
+            'pernyataan' => 'required|string|max:250',
         ]);
 
         $jenisSurat->update($data);

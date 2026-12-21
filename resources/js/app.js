@@ -336,7 +336,7 @@ $(function () {
                 $tr.append($('<td class="px-4 py-2">').text(nomor));
                 $tr.append($('<td class="px-4 py-2">').text(item.nama));
                 $tr.append($('<td class="px-4 py-2">').text(item.kode));
-                $tr.append($('<td class="px-4 py-2 max-w-xs truncate">').text(item.deskripsi || '-'));
+                $tr.append($('<td class="px-4 py-2 max-w-xs truncate">').text(item.pernyataan));
 
                 const $aksi = $('<td class="px-4 py-2"><div class="flex gap-2 justify-center"></div></td>');
                 $aksi.find('div')
@@ -458,7 +458,7 @@ $(function () {
             $('#jenis-surat-id').val(item.id);
             $('#nama').val(item.nama);
             $('#kode').val(item.kode);
-            $('#deskripsi').val(item.deskripsi);
+            $('#pernyataan').val(item.pernyataan);
 
             openModal('Edit Jenis Surat');
         });
