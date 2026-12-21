@@ -7,3 +7,31 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@layer components {
+    .select-surat {
+        @apply h-10 appearance-none rounded-md border border-slate-300 bg-white pl-3 pr-10 text-sm text-slate-700 cursor-pointer transition-colors;
+        padding-block: 9px;
+        line-height: 20px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 17px;
+    }
+
+    .select-surat:hover { @apply border-slate-400; }
+    .select-surat:focus { @apply outline-none border-teal-600 ring-2 ring-teal-600/15; }
+    .select-surat:invalid { @apply text-slate-400; }
+
+    @supports (appearance: base-select) {
+        .select-surat, .select-surat::picker(select) { appearance: base-select; }
+        .select-surat::picker-icon { display: none; }
+        .select-surat::picker(select) {
+            @apply rounded-lg border border-slate-200 bg-white p-1 shadow-md;
+            margin-top: 5px;
+        }
+        .select-surat option { @apply rounded-md px-3 py-2 text-sm text-slate-700 cursor-pointer; }
+        .select-surat option:hover { @apply bg-slate-100; }
+        .select-surat option:checked { @apply bg-teal-50 text-teal-700 font-medium; }
+    }
+}

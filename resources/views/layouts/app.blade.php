@@ -113,6 +113,12 @@
                     <p class="mt-1"><span class="font-medium">Keperluan:</span> <span id="proses-keperluan"></span></p>
                 </div>
 
+                <div id="proses-detail">
+                    <p class="text-sm font-semibold text-slate-700">Catatan Admin</p>
+                    <p id="detail-catatan" class="mt-1 text-sm text-slate-600 whitespace-pre-wrap wrap-anywhere"></p>
+                    <a id="detail-pdf" class="mt-5 block rounded-md bg-teal-700 hover:bg-teal-800 px-4 py-2.5 text-center text-sm font-medium text-white transition">Unduh PDF</a>
+                </div>
+
                 <form id="proses-form">
                     <input type="hidden" id="proses-id">
 
@@ -120,7 +126,8 @@
 
                     <div class="mb-4">
                         <label for="proses-status" class="block text-base font-medium mb-2 text-slate-700">Status</label>
-                        <select id="proses-status" name="status" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <select id="proses-status" name="status" required class="select-surat w-full">
+                            <option value="" disabled selected hidden>Pilih keputusan</option>
                             <option value="disetujui">Disetujui</option>
                             <option value="ditolak">Ditolak</option>
                         </select>
@@ -128,7 +135,7 @@
 
                     <div class="mb-4">
                         <label for="catatan_admin" class="block text-base font-medium mb-2 text-slate-700">Catatan (opsional)</label>
-                        <textarea id="catatan_admin" name="catatan_admin" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                        <textarea id="catatan_admin" name="catatan_admin" maxlength="250" placeholder="Masukkan catatan..." class="w-full h-24 resize-none overflow-y-auto rounded-md border border-slate-300 px-3 py-2.5 text-sm leading-6 text-slate-700 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"></textarea>
                         <p class="field-error hidden text-rose-600 text-sm mt-1" data-field="catatan_admin"></p>
                     </div>
 

@@ -97,7 +97,7 @@ class PengajuanSuratController extends Controller
 
         $data = $request->validate([
             'status' => 'required|in:disetujui,ditolak',
-            'catatan_admin' => 'nullable|string|max:500',
+            'catatan_admin' => 'nullable|string|max:250',
         ]);
 
         if ($data['status'] === 'disetujui') {

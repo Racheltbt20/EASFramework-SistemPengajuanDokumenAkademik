@@ -594,62 +594,43 @@ $(function () {
         function renderRows(items, meta) {
             $rows.empty();
             daftar = {};
+            if (!items.length) return $rows.html(`<tr><td colspan="${isAdmin ? 5 : 6}" class="py-8 text-center text-slate-500">Tidak ada pengajuan.</td></tr>`);
 
-            const colspan = isAdmin ? 6 : 5;
+            items.forEach((p, i) => {
+                const $tr = $('<tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">').appendTo($rows);
+                const sel = (isi, kelas = 'px-4 py-2') => $('<td>').addClass(kelas).text(isi).appendTo($tr);
+                const tgl = new Date(p.created_at);
 
-            if (items.length === 0) {
-                $rows.append(`<tr><td colspan="${colspan}" class="px-4 py-4 text-center text-slate-500">Belum ada pengajuan.</td></tr>`);
-                return;
-            }
+                // Mahasiswa
+                if (!isAdmin) {
+                    sel((meta.current_page - 1) * meta.per_page + i + 1);
+                    sel(p.jenis_surat.nama);
+                    sel(p.keperluan, 'px-4 py-2 max-w-xs truncate');
+                    sel('').append($('<span class="text-xs px-3 py-1 rounded-full">').addClass(statusBadge[p.status]).text(statusLabel[p.status]));
+                    sel(tgl.toLocaleDateString('id-ID'));
+                    const $aksi = sel('-', 'px-4 py-2 text-center');
+                    if (p.status === 'disetujui') {
+                        $aksi.empty().append($('<a target="_blank" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm">Unduh PDF</a>').attr('href', downloadUrlTemplate.replace(':id', p.id)));
+                    }
+                    return;
+                }
 
-            $.each(items, function (index, p) {
+                // Admin
                 daftar[p.id] = p;
-                const nomor = (meta.current_page - 1) * meta.per_page + index + 1;
+                const baru = p.status === 'diajukan';
+                const tanggal = tgl.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+                const $nama = sel(p.student.nama, 'px-3 py-4 font-medium text-slate-800 wrap-anywhere');
+                $nama.append($('<p class="text-xs font-normal text-slate-500">').text(p.student.npm));
+                $nama.append($('<p class="mt-1 text-xs font-normal md:hidden">').text(p.jenis_surat.nama + ' · ' + tanggal));
 
-                const $tr = $('<tr class="border-b border-slate-100 hover:bg-slate-50">');
-                $tr.append($('<td class="px-4 py-2">').text(nomor));
+                sel(p.jenis_surat.nama, 'hidden px-3 wrap-anywhere md:table-cell');
+                sel(tanggal, 'hidden px-3 md:table-cell');
+                const warna = { diajukan: 'text-amber-700', disetujui: 'text-teal-700', ditolak: 'text-rose-700' };
+                sel(statusLabel[p.status] || p.status, 'text-xs font-semibold md:text-sm').addClass(warna[p.status] || '');
 
-                if (isAdmin) {
-                    $tr.append($('<td class="px-4 py-2">').html(`${$('<div>').text(p.student.nama).html()}<br><span class="text-xs text-slate-400">${p.student.npm}</span>`));
-                }
-
-                $tr.append($('<td class="px-4 py-2">').text(p.jenis_surat.nama));
-                $tr.append($('<td class="px-4 py-2 max-w-xs truncate">').text(p.keperluan));
-
-                const $statusTd = $('<td class="px-4 py-2">');
-                $statusTd.append(
-                    $('<span class="text-xs px-3 py-1 rounded-full">')
-                        .addClass(statusBadge[p.status])
-                        .text(statusLabel[p.status])
-                );
-                $tr.append($statusTd);
-
-                $tr.append($('<td class="px-4 py-2">').text(new Date(p.created_at).toLocaleDateString('id-ID')));
-
-                const $aksi = $('<td class="px-4 py-2 text-center"><div class="flex gap-2 justify-center"></div></td>');
-                const $aksiInner = $aksi.find('div');
-
-                if (isAdmin && p.status === 'diajukan') {
-                    $aksiInner.append(
-                        $('<button type="button" class="btn-proses px-3 py-1 rounded-lg bg-teal-50 text-teal-600 hover:bg-teal-100 text-sm">Proses</button>')
-                            .data('id', p.id)
-                    );
-                }
-
-                if (p.status === 'disetujui') {
-                    $aksiInner.append(
-                        $('<a target="_blank" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm">Unduh PDF</a>')
-                            .attr('href', downloadUrlTemplate.replace(':id', p.id))
-                    );
-                }
-
-                if ($aksiInner.children().length === 0) {
-                    $aksiInner.html('<span class="text-slate-300 text-sm">-</span>');
-                }
-
-                $tr.append($aksi);
-
-                $rows.append($tr);
+                const $btn = $('<button type="button" class="btn-proses h-9 w-18 cursor-pointer rounded-md text-xs font-semibold text-white md:w-21 md:text-sm">');
+                $btn.addClass(baru ? 'bg-teal-700 hover:bg-teal-800' : 'bg-slate-700 hover:bg-slate-900');
+                sel('', 'text-center').append($btn.data('id', p.id).text(baru ? 'Proses' : 'Detail'));
             });
         }
 
@@ -658,7 +639,7 @@ $(function () {
             const to = Math.min(meta.current_page * meta.per_page, meta.total);
 
             $('#pagination-info').text(`Menampilkan ${from} sampai ${to} dari ${meta.total} data`);
-            $('#page-input').attr('max', meta.last_page).val(meta.current_page);
+            $('#page-input').val(meta.current_page);
             $('#page-total').text(meta.last_page);
             $('#page-prev').prop('disabled', meta.current_page <= 1);
             $('#page-next').prop('disabled', meta.current_page >= meta.last_page);
@@ -671,15 +652,21 @@ $(function () {
             });
         }
 
+        let permintaan;
         function loadList(params) {
+            clearTimeout(pageTimer);
             currentParams = params;
+            permintaan?.abort();
 
-            $.get(indexUrl, params, function (res) {
+            permintaan = $.getJSON(indexUrl, params).done(res => {
+                lastPage = res.last_page;
+                if (res.current_page > lastPage) return goToPage(lastPage);
                 renderRows(res.data, res);
                 renderPaginationInfo(res);
                 updateSortIcons(res.sort, res.direction);
-                $('#search-reset').toggleClass('hidden', !res.search);
-                lastPage = res.last_page;
+                $('#search-reset').toggleClass('hidden', !isAdmin && !res.search);
+            }).fail((_, status) => {
+                if (status !== 'abort') $rows.html(`<tr><td colspan="${isAdmin ? 5 : 6}" class="py-6 text-center text-rose-700">Gagal memuat data. Klik Cari untuk mencoba lagi.</td></tr>`);
             });
         }
 
@@ -722,8 +709,9 @@ $(function () {
         });
 
         $('#search-reset').on('click', function () {
-            $('#search-input').val('');
-            loadList($.extend({}, currentParams, { search: '', page: 1 }));
+            clearTimeout(searchTimer);
+            $('#search-input, #status-filter').val('');
+            loadList(isAdmin ? {} : { ...currentParams, search: '', page: 1 });
         });
 
         // ===== Filter status (admin) =====
@@ -735,12 +723,14 @@ $(function () {
         $('#page-prev').on('click', function () { goToPage((currentParams.page || 1) * 1 - 1); });
         $('#page-next').on('click', function () { goToPage((currentParams.page || 1) * 1 + 1); });
 
-        $('#page-input').on('keyup', function () {
+        $('#page-input').on('input', function () {
             clearTimeout(pageTimer);
-            const val = parseInt($(this).val(), 10);
-            pageTimer = setTimeout(function () {
-                if (!isNaN(val)) goToPage(val);
-            }, 400);
+            this.value = this.value.replace(/\D/g, '');
+            if (!this.value) return;
+            const page = Number(this.value);
+            pageTimer = setTimeout(() => goToPage(page), 400);
+        }).on('blur', function () {
+            if (!this.value) this.value = currentParams.page || 1;
         });
 
         // ===== Mahasiswa: buka modal ajukan surat =====
@@ -785,23 +775,47 @@ $(function () {
             });
         }
 
-        // ===== Admin: proses pengajuan =====
+        // ===== Admin: proses dan detail pengajuan =====
         if (isAdmin) {
-
-            // Menyesuaikan filter dengan parameter URL
+            const $modal = $('#proses-modal'), $form = $('#proses-form');
+            const $simpan = $form.find('[type="submit"]');
             $('#status-filter').val(currentParams.status || '');
 
-            initProsesPengajuan(
-                $list,
+            $list.on('click', '.btn-proses', function () {
+                if ($simpan.prop('disabled')) return;
+                const p = daftar[$(this).data('id')];
+                const baru = p.status === 'diajukan';
+                $form[0].reset();
+                $('#proses-id').val(p.id);
+                $('#proses-error').text('');
+                $modal.find('h2').text(baru ? 'Proses Pengajuan' : 'Detail Pengajuan');
+                $('#proses-nama').text(p.student.nama);
+                $('#proses-npm').text(p.student.npm);
+                $('#proses-jenis').text(p.jenis_surat.nama);
+                $('#proses-keperluan').text(p.keperluan);
+                $('#detail-catatan').text(p.catatan_admin || 'Tidak ada catatan.');
+                $('#detail-pdf').attr('href', downloadUrlTemplate.replace(':id', p.id)).toggle(p.status === 'disetujui');
+                $('#proses-detail').toggle(!baru);
+                $form.toggle(baru);
+                $modal.removeClass('hidden');
+            });
 
-                $btn => daftar[$btn.data('id')],
+            function tutup() { $modal.addClass('hidden'); }
+            $('#proses-modal-close, #proses-modal-cancel').on('click', tutup);
+            $modal.on('click', e => { if (e.target === $modal[0]) tutup(); });
+            $(document).on('keydown', e => { if (e.key === 'Escape') tutup(); });
 
-                function (pesan) {
-                    showAlert(pesan);
+            $form.on('submit', function (e) {
+                e.preventDefault();
+                if ($simpan.prop('disabled')) return;
+                const url = $list.data('status-url').replace(':id', $('#proses-id').val());
+                $simpan.prop('disabled', true);
 
-                    loadList(currentParams);
-                }
-            );
+                $.ajax({ url, type: 'PATCH', data: $form.serialize(), dataType: 'json' })
+                    .done(res => { tutup(); showAlert(res.message); loadList(currentParams); })
+                    .fail(xhr => $('#proses-error').text(xhr.responseJSON?.message || 'Gagal menyimpan keputusan.'))
+                    .always(() => $simpan.prop('disabled', false));
+            });
         }
 
         // ===== Export XLSX ikutin filter aktif =====
