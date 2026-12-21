@@ -330,29 +330,24 @@ $(function () {
         function renderRows(items, meta) {
             $rows.empty();
             daftar = {};
+            if (!items.length) return $rows.html('<tr><td colspan="4" class="py-8 text-center text-slate-500">Tidak ada jenis surat.</td></tr>');
 
-            if (items.length === 0) {
-                $rows.append('<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500">Belum ada jenis surat.</td></tr>');
-                return;
-            }
-
-            $.each(items, function (index, item) {
+            items.forEach((item, i) => {
                 daftar[item.id] = item;
-                const nomor = (meta.current_page - 1) * meta.per_page + index + 1;
+                const $tr = $('<tr class="hover:bg-slate-50">').appendTo($rows);
+                const sel = isi => $('<td class="hidden px-4 py-3.5 wrap-anywhere md:table-cell">').text(isi).appendTo($tr);
 
-                const $tr = $('<tr class="border-b border-slate-100 hover:bg-slate-50">');
-                $tr.append($('<td class="px-4 py-2">').text(nomor));
-                $tr.append($('<td class="px-4 py-2">').text(item.nama));
-                $tr.append($('<td class="px-4 py-2">').text(item.kode));
-                $tr.append($('<td class="px-4 py-2 max-w-xs truncate">').text(item.pernyataan));
+                sel((meta.current_page - 1) * meta.per_page + i + 1);
+                const $nama = $('<td class="px-4 py-3.5 font-medium text-slate-800 wrap-anywhere">').text(item.nama).appendTo($tr);
+                $nama.append($('<p class="mt-1 text-xs font-normal text-slate-500 md:hidden">').text(item.kode));
+                sel(item.kode);
 
-                const $aksi = $('<td class="px-4 py-2"><div class="flex gap-2 justify-center"></div></td>');
-                $aksi.find('div')
-                    .append($('<button type="button" class="btn-edit px-3 py-1 rounded-lg bg-teal-50 text-teal-600 hover:bg-teal-100 text-sm">Edit</button>').data('id', item.id))
-                    .append($('<button type="button" class="btn-hapus px-3 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm">Hapus</button>').data('id', item.id));
+                const $aksi = $('<div class="flex flex-col justify-center gap-2 sm:flex-row">');
+                const tombol = (label, kelas) => $('<button type="button" class="h-9 w-18 cursor-pointer rounded-md text-sm font-medium transition">').addClass(kelas).text(label).data('id', item.id);
 
-                $tr.append($aksi);
-                $rows.append($tr);
+                $aksi.append(tombol('Edit', 'btn-edit bg-teal-700 text-white hover:bg-teal-800'));
+                $aksi.append(tombol('Hapus', 'btn-hapus border border-rose-300 text-rose-700 hover:bg-rose-50'));
+                $tr.append($('<td class="w-24 px-3 py-3 sm:w-46">').append($aksi));
             });
         }
 
@@ -491,6 +486,7 @@ $(function () {
         // ===== Hapus (modal konfirmasi) =====
         $(document).on('click', '.btn-hapus', function () {
             deleteId = $(this).data('id');
+            $('#hapus-nama-surat').text(daftar[deleteId].nama);
             $confirmModal.removeClass('hidden');
         });
 
