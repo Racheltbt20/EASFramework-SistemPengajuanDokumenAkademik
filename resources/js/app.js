@@ -6,6 +6,8 @@ $(function () {
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
     });
 
+
+
     // ========================================
     // Halaman Data Mahasiswa
     // ========================================
@@ -548,11 +550,9 @@ $(function () {
 
         const indexUrl = $list.data('url');
         const storeUrl = $list.data('store-url');
-        const statusUrlTemplate = $list.data('status-url');
         const downloadUrlTemplate = $list.data('download-url');
 
         const $pengajuanModal = $('#pengajuan-modal');
-        const $prosesModal = $('#proses-modal');
 
         let currentParams = Object.fromEntries(new URLSearchParams(window.location.search));
         const shouldOpenCreate = currentParams.action === 'create';
@@ -785,57 +785,23 @@ $(function () {
             });
         }
 
-        // ===== Admin: buka modal proses pengajuan =====
+        // ===== Admin: proses pengajuan =====
         if (isAdmin) {
-            $(document).on('click', '.btn-proses', function () {
-                const p = daftar[$(this).data('id')];
 
-                $('#proses-id').val(p.id);
-                $('#proses-nama').text(p.student.nama);
-                $('#proses-npm').text(p.student.npm);
-                $('#proses-jenis').text(p.jenis_surat.nama);
-                $('#proses-keperluan').text(p.keperluan);
-                $('#proses-status').val('disetujui');
-                $('#catatan_admin').val(p.catatan_admin || '');
-                $('.field-error').addClass('hidden').text('');
+            // Menyesuaikan filter dengan parameter URL
+            $('#status-filter').val(currentParams.status || '');
 
-                $prosesModal.removeClass('hidden');
-            });
+            initProsesPengajuan(
+                $list,
 
-            $('#proses-modal-close, #proses-modal-cancel').on('click', function () {
-                $prosesModal.addClass('hidden');
-            });
+                $btn => daftar[$btn.data('id')],
 
-            $prosesModal.on('click', function (e) {
-                if (e.target === this) $prosesModal.addClass('hidden');
-            });
+                function (pesan) {
+                    showAlert(pesan);
 
-            $('#proses-form').on('submit', function (e) {
-                e.preventDefault();
-                $('.field-error').addClass('hidden').text('');
-
-                const id = $('#proses-id').val();
-
-                $.ajax({
-                    url: statusUrlTemplate.replace(':id', id),
-                    type: 'PATCH',
-                    data: $(this).serialize(),
-                    success: function (res) {
-                        $prosesModal.addClass('hidden');
-                        showAlert(res.message);
-                        loadList(currentParams);
-                    },
-                    error: function (xhr) {
-                        if (xhr.status === 422) {
-                            $.each(xhr.responseJSON.errors, function (field, pesan) {
-                                $(`.field-error[data-field="${field}"]`).text(pesan[0]).removeClass('hidden');
-                            });
-                        } else {
-                            showAlert('Terjadi kesalahan di server.', 'error');
-                        }
-                    }
-                });
-            });
+                    loadList(currentParams);
+                }
+            );
         }
 
         // ===== Export XLSX ikutin filter aktif =====

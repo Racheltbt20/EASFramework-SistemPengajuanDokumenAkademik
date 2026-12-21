@@ -97,6 +97,51 @@
 
     </main>
 
+    @if ($isAdmin && request()->routeIs('pengajuan-surat.index'))
+
+        {{-- Modal: Admin proses pengajuan --}}
+        <div id="proses-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold text-slate-800">Proses Pengajuan</h2>
+                    <button type="button" id="proses-modal-close" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+                </div>
+
+                <div class="mb-4 bg-slate-50 rounded-xl p-4 text-sm">
+                    <p><span class="font-medium">Mahasiswa:</span> <span id="proses-nama"></span> (<span id="proses-npm"></span>)</p>
+                    <p><span class="font-medium">Jenis Surat:</span> <span id="proses-jenis"></span></p>
+                    <p class="mt-1"><span class="font-medium">Keperluan:</span> <span id="proses-keperluan"></span></p>
+                </div>
+
+                <form id="proses-form">
+                    <input type="hidden" id="proses-id">
+
+                    <p id="proses-error" role="alert" class="mb-4 text-sm text-rose-600 empty:hidden"></p>
+
+                    <div class="mb-4">
+                        <label for="proses-status" class="block text-base font-medium mb-2 text-slate-700">Status</label>
+                        <select id="proses-status" name="status" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="disetujui">Disetujui</option>
+                            <option value="ditolak">Ditolak</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="catatan_admin" class="block text-base font-medium mb-2 text-slate-700">Catatan (opsional)</label>
+                        <textarea id="catatan_admin" name="catatan_admin" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                        <p class="field-error hidden text-rose-600 text-sm mt-1" data-field="catatan_admin"></p>
+                    </div>
+
+                    <div class="flex justify-end gap-2 mt-6">
+                        <x-button type="button" id="proses-modal-cancel" variant="secondary">Batal</x-button>
+                        <x-button type="submit" variant="primary">Simpan</x-button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    @endif
+
     @stack('scripts')
 
 </body>
