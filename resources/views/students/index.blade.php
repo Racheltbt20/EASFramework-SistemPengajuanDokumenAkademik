@@ -4,62 +4,50 @@
 
 @section('content')
 
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-slate-800">Data Mahasiswa</h1>
-        <x-button type="button" id="btn-tambah" variant="primary">
-            + Tambah Mahasiswa
-        </x-button>
+    {{-- Header --}}
+    <div class="flex items-center justify-between gap-3 mb-7">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-800">Data Mahasiswa</h1>
+        <button type="button" id="btn-tambah" class="shrink-0 rounded-md bg-teal-700 hover:bg-teal-800 px-4 py-2.5 text-sm font-medium text-white cursor-pointer transition">+ Tambah Mahasiswa</button>
     </div>
-
     <div id="alert-container">
         @if (session('success'))
-            <x-alert type="success" :dismissible="true">
-                {{ session('success') }}
-            </x-alert>
+            <x-alert type="success" :dismissible="true">{{ session('success') }}</x-alert>
         @endif
     </div>
 
-    <div
-        id="student-list"
-        data-url="{{ route('students.index') }}"
-        data-store-url="{{ route('students.store') }}"
-        data-update-url="{{ route('students.update', ':id') }}"
-        data-delete-url="{{ route('students.destroy', ':id') }}"
-    >
+    <div id="student-list" data-url="{{ route('students.index') }}" data-store-url="{{ route('students.store') }}"
+         data-update-url="{{ route('students.update', ':id') }}" data-delete-url="{{ route('students.destroy', ':id') }}">
+
         @include('partials.search-bar')
 
-        <table class="w-full bg-white rounded-2xl shadow overflow-hidden">
-            <thead class="bg-slate-800 text-white">
-                <tr>
-                    <th class="px-4 py-2 text-left">No</th>
-                    <x-sort-header column="npm" label="NPM" />
-                    <x-sort-header column="nama" label="Nama" />
-                    <x-sort-header column="jurusan" label="Jurusan" />
-                    <x-sort-header column="angkatan" label="Angkatan" />
-                    <th class="px-4 py-2 text-center">Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="student-rows">
-                <tr>
-                    <td colspan="6" class="px-4 py-4 text-center text-slate-500">Memuat data...</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
-            <div id="pagination-info"></div>
-
-            <div class="flex items-center gap-1">
-                <button type="button" id="page-prev" class="px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">&lsaquo;</button>
-                <input type="number" id="page-input" min="1" class="w-14 text-center border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                <span>dari <span id="page-total">1</span></span>
-                <button type="button" id="page-next" class="px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">&rsaquo;</button>
-            </div>
+        {{-- Tabel mahasiswa --}}
+        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <table class="w-full text-left text-sm text-slate-700">
+                <thead class="bg-slate-100/80 border-b border-slate-200 text-slate-600">
+                    <tr class="hidden md:table-row">
+                        <th class="w-16 px-4 py-3.5 font-semibold">No</th>
+                        <x-sort-header column="npm" label="NPM" />
+                        <x-sort-header column="nama" label="Nama" />
+                        <x-sort-header column="jurusan" label="Jurusan" />
+                        <x-sort-header column="angkatan" label="Angkatan" />
+                        <th class="px-4 py-3.5 text-center font-semibold">Aksi</th>
+                    </tr>
+                    <tr class="md:hidden">
+                        <th class="px-4 py-3.5 font-semibold">Mahasiswa</th>
+                        <th class="px-4 py-3.5 text-center font-semibold">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="student-rows" class="divide-y divide-slate-100">
+                    <tr><td colspan="6" class="py-8 text-center text-slate-500">Memuat data...</td></tr>
+                </tbody>
+            </table>
         </div>
+
+        @include('partials.pagination')
     </div>
 
     <div id="student-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-8">
             <div class="flex justify-between items-center mb-6">
                 <h2 id="student-modal-title" class="text-lg font-bold text-slate-800">Tambah Mahasiswa</h2>
                 <button type="button" id="student-modal-close" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
@@ -87,8 +75,8 @@
 
                 <div class="mb-4">
                     <label for="modal-jurusan" class="block text-base font-medium mb-2 text-slate-700">Jurusan</label>
-                    <select id="modal-jurusan" name="jurusan" class="w-full appearance-none border border-slate-300 rounded-xl pl-4 pr-10 py-3 text-base bg-no-repeat focus:outline-none focus:ring-2 focus:ring-teal-500" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2364748b%22 stroke-width=%222%22><path stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M19 9l-7 7-7-7%22/></svg>'); background-position: right 1rem center; background-size: 1.1rem;">
-                        <option value="" disabled selected>Pilih Jurusan</option>
+                    <select id="modal-jurusan" name="jurusan" required class="select-surat w-full">
+                        <option value="" disabled selected hidden>Pilih Jurusan</option>
                         <option value="Informatika">Informatika</option>
                         <option value="Sistem Informasi">Sistem Informasi</option>
                         <option value="Sains Data">Sains Data</option>
@@ -110,8 +98,10 @@
 
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
-            <h2 class="text-lg font-bold text-slate-800 mb-2">Hapus Data?</h2>
-            <p class="text-slate-500 mb-6">Yakin ingin menghapus data mahasiswa ini? Tindakan ini tidak bisa dibatalkan.</p>
+            <h2 class="text-lg font-semibold text-slate-800 mb-3">Hapus Mahasiswa?</h2>
+            <p id="hapus-nama" class="font-semibold text-slate-800"></p>
+            <p id="hapus-npm" class="text-sm text-slate-500 mb-4"></p>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">Akun dan seluruh riwayat pengajuan surat mahasiswa ini akan ikut terhapus. Tindakan ini tidak dapat dibatalkan.</p>
             <div class="flex justify-center gap-2">
                 <x-button type="button" id="confirm-cancel" variant="secondary">Batal</x-button>
                 <x-button type="button" id="confirm-delete" variant="danger">Hapus</x-button>

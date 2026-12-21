@@ -1,77 +1,9 @@
-@if ($paginator->hasPages())
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-
-        <p class="text-sm text-slate-700 font-medium">
-            Menampilkan {{ $paginator->firstItem() }} sampai {{ $paginator->lastItem() }} dari {{ $paginator->total() }} data
-        </p>
-
-        <nav class="flex items-center gap-1">
-            @if ($paginator->onFirstPage())
-                <span class="px-3 py-1.5 rounded-xl text-sm text-slate-300 cursor-not-allowed">
-                    &laquo;
-                </span>
-            @else
-                <a href="{{ $paginator->previousPageUrl() }}"
-                   class="px-3 py-1.5 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition">
-                    &laquo;
-                </a>
-            @endif
-
-            @php
-                $current = $paginator->currentPage();
-                $last = $paginator->lastPage();
-                $onEachSide = 1;
-
-                $start = max($current - $onEachSide, 1);
-                $end = min($current + $onEachSide, $last);
-
-                $pages = [1];
-
-                if ($start > 2) {
-                    $pages[] = '...';
-                }
-
-                for ($i = $start; $i <= $end; $i++) {
-                    if ($i != 1 && $i != $last) {
-                        $pages[] = $i;
-                    }
-                }
-
-                if ($end < $last - 1) {
-                    $pages[] = '...';
-                }
-
-                if ($last > 1) {
-                    $pages[] = $last;
-                }
-            @endphp
-
-            @foreach ($pages as $page)
-                @if ($page === '...')
-                    <span class="px-3 py-1.5 text-sm text-slate-400">...</span>
-                @elseif ($page == $current)
-                    <span class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-teal-600 text-white">
-                        {{ $page }}
-                    </span>
-                @else
-                    <a href="{{ $paginator->url($page) }}"
-                       class="px-3 py-1.5 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition">
-                        {{ $page }}
-                    </a>
-                @endif
-            @endforeach
-
-            @if ($paginator->hasMorePages())
-                <a href="{{ $paginator->nextPageUrl() }}"
-                   class="px-3 py-1.5 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition">
-                    &raquo;
-                </a>
-            @else
-                <span class="px-3 py-1.5 rounded-xl text-sm text-slate-300 cursor-not-allowed">
-                    &raquo;
-                </span>
-            @endif
-        </nav>
-
+<div class="mt-4 w-full flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+    <div id="pagination-info"></div>
+    <div class="flex items-center gap-2 ml-auto">
+        <button type="button" id="page-prev" class="size-9 rounded-md border border-slate-300 bg-white hover:bg-slate-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">&lsaquo;</button>
+        <input type="text" id="page-input" inputmode="numeric" pattern="[0-9]*" class="w-16 h-9 rounded-md border border-slate-300 bg-white text-center focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15">
+        <span>dari <span id="page-total">1</span></span>
+        <button type="button" id="page-next" class="size-9 rounded-md border border-slate-300 bg-white hover:bg-slate-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">&rsaquo;</button>
     </div>
-@endif
+</div>

@@ -6,7 +6,39 @@ $(function () {
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
     });
 
+    // Pagination
+    let pageTimer;
+    function initPagination(goToPage) {
+        const $input = $('#page-input');
+        let page = 1;
 
+        function pindah(n) {
+            clearTimeout(pageTimer);
+            goToPage(n);
+        }
+
+        $('#page-prev').on('click', () => pindah(page - 1));
+        $('#page-next').on('click', () => pindah(page + 1));
+
+        $input.on('input', function () {
+            clearTimeout(pageTimer);
+            this.value = this.value.replace(/\D/g, '');
+            if (this.value) pageTimer = setTimeout(() => pindah(Number(this.value)), 400);
+        }).on('blur', function () {
+            if (!this.value) this.value = page;
+        });
+
+        return function (meta) {
+            page = Number(meta.current_page);
+            const awal = meta.total ? (page - 1) * meta.per_page + 1 : 0;
+            const akhir = Math.min(page * meta.per_page, meta.total);
+            $('#pagination-info').text(`Menampilkan ${awal} sampai ${akhir} dari ${meta.total} data`);
+            $input.val(page);
+            $('#page-total').text(meta.last_page);
+            $('#page-prev').prop('disabled', page <= 1);
+            $('#page-next').prop('disabled', page >= meta.last_page);
+        };
+    }
 
     // ========================================
     // Halaman Data Mahasiswa
@@ -27,7 +59,6 @@ $(function () {
         const shouldOpenCreate = currentParams.action === 'create';
         delete currentParams.action;
         let searchTimer = null;
-        let pageTimer = null;
         let daftar = {};
         let deleteId = null;
         let lastPage = 1;
@@ -52,45 +83,31 @@ $(function () {
         function renderRows(students, meta) {
             $rows.empty();
             daftar = {};
+            if (!students.length) return $rows.html('<tr><td colspan="6" class="py-8 text-center text-slate-500">Tidak ada data mahasiswa.</td></tr>');
 
-            if (students.length === 0) {
-                $rows.append('<tr><td colspan="6" class="px-4 py-4 text-center text-slate-500">Belum ada data mahasiswa.</td></tr>');
-                return;
-            }
+            students.forEach((s, i) => {
+                daftar[s.id] = s;
+                const $tr = $('<tr class="hover:bg-slate-50">').appendTo($rows);
+                const sel = isi => $('<td class="hidden px-4 py-3.5 md:table-cell">').text(isi).appendTo($tr);
 
-            $.each(students, function (index, student) {
-                daftar[student.id] = student;
-                const nomor = (meta.current_page - 1) * meta.per_page + index + 1;
+                sel((meta.current_page - 1) * meta.per_page + i + 1);
+                sel(s.npm);
+                const $nama = $('<td class="px-4 py-3.5 font-medium text-slate-800 wrap-anywhere">').text(s.nama).appendTo($tr);
+                $nama.append($('<p class="mt-1 text-xs text-slate-500 md:hidden">').text(s.npm));
+                $nama.append($('<p class="text-xs text-slate-500 md:hidden">').text(s.jurusan + ' · ' + s.angkatan));
+                sel(s.jurusan);
+                sel(s.angkatan);
 
-                const $tr = $('<tr class="border-b border-slate-100 hover:bg-slate-50">');
-                $tr.append($('<td class="px-4 py-2">').text(nomor));
-                $tr.append($('<td class="px-4 py-2">').text(student.npm));
-                $tr.append($('<td class="px-4 py-2">').text(student.nama));
-                $tr.append($('<td class="px-4 py-2">').text(student.jurusan));
-                $tr.append($('<td class="px-4 py-2">').text(student.angkatan));
+                const $aksi = $('<div class="flex flex-col justify-center gap-2 sm:flex-row">');
+                const tombol = (label, kelas) => $('<button type="button" class="h-9 w-18 cursor-pointer rounded-md text-sm font-medium transition">').addClass(kelas).text(label).data('id', s.id);
 
-                const $aksi = $('<td class="px-4 py-2"><div class="flex gap-2 justify-center"></div></td>');
-                $aksi.find('div')
-                    .append($('<button type="button" class="btn-edit px-3 py-1 rounded-lg bg-teal-50 text-teal-600 hover:bg-teal-100 text-sm">Edit</button>').data('id', student.id))
-                    .append($('<button type="button" class="btn-hapus px-3 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-sm">Hapus</button>').data('id', student.id));
-
-                $tr.append($aksi);
-                $rows.append($tr);
+                $aksi.append(tombol('Edit', 'btn-edit bg-teal-700 text-white hover:bg-teal-800'));
+                $aksi.append(tombol('Hapus', 'btn-hapus border border-rose-300 text-rose-700 hover:bg-rose-50'));
+                $tr.append($('<td class="w-24 px-3 py-3 sm:w-46">').append($aksi));
             });
         }
 
-        function renderPaginationInfo(meta) {
-            const from = meta.total === 0 ? 0 : (meta.current_page - 1) * meta.per_page + 1;
-            const to = Math.min(meta.current_page * meta.per_page, meta.total);
-
-            $('#pagination-info').text(`Menampilkan ${from} sampai ${to} dari ${meta.total} data`);
-
-            $('#page-input').attr('max', meta.last_page).val(meta.current_page);
-            $('#page-total').text(meta.last_page);
-
-            $('#page-prev').prop('disabled', meta.current_page <= 1);
-            $('#page-next').prop('disabled', meta.current_page >= meta.last_page);
-        }
+        const renderPaginationInfo = initPagination(goToPage);
 
         function updateSortIcons(sort, direction) {
             $('.sort-th').each(function () {
@@ -100,14 +117,15 @@ $(function () {
         }
 
         function loadList(params) {
+            clearTimeout(pageTimer);
+            clearTimeout(searchTimer);
             currentParams = params;
 
             $.get(indexUrl, params, function (res) {
+                if (res.current_page > res.last_page) return loadList({ ...params, page: res.last_page });
                 renderRows(res.data, res);
                 renderPaginationInfo(res);
                 updateSortIcons(res.sort, res.direction);
-                $('#search-reset').toggleClass('hidden', !res.search);
-
                 lastPage = res.last_page;
             });
         }
@@ -169,19 +187,6 @@ $(function () {
             loadList({});
         });
 
-        // ===== Pagination =====
-        $('#page-prev').on('click', function () { goToPage((currentParams.page || 1) * 1 - 1); });
-        $('#page-next').on('click', function () { goToPage((currentParams.page || 1) * 1 + 1); });
-
-        $('#page-input').on('keyup', function () {
-            clearTimeout(pageTimer);
-            const val = parseInt($(this).val(), 10);
-
-            pageTimer = setTimeout(function () {
-                if (!isNaN(val)) goToPage(val);
-            }, 400);
-        });
-
         // ===== Modal Tambah/Edit =====
         $('#btn-tambah').on('click', function () {
             closeModal();
@@ -240,6 +245,8 @@ $(function () {
         // ===== Hapus (modal konfirmasi) =====
         $(document).on('click', '.btn-hapus', function () {
             deleteId = $(this).data('id');
+            $('#hapus-nama').text(daftar[deleteId].nama);
+            $('#hapus-npm').text(daftar[deleteId].npm);
             $confirmModal.removeClass('hidden');
         });
 
@@ -299,7 +306,6 @@ $(function () {
 
         let currentParams = Object.fromEntries(new URLSearchParams(window.location.search));
         let searchTimer = null;
-        let pageTimer = null;
         let daftar = {};
         let deleteId = null;
         let lastPage = 1;
@@ -350,16 +356,7 @@ $(function () {
             });
         }
 
-        function renderPaginationInfo(meta) {
-            const from = meta.total === 0 ? 0 : (meta.current_page - 1) * meta.per_page + 1;
-            const to = Math.min(meta.current_page * meta.per_page, meta.total);
-
-            $('#pagination-info').text(`Menampilkan ${from} sampai ${to} dari ${meta.total} data`);
-            $('#page-input').attr('max', meta.last_page).val(meta.current_page);
-            $('#page-total').text(meta.last_page);
-            $('#page-prev').prop('disabled', meta.current_page <= 1);
-            $('#page-next').prop('disabled', meta.current_page >= meta.last_page);
-        }
+        const renderPaginationInfo = initPagination(goToPage);
 
         function updateSortIcons(sort, direction) {
             $('.sort-th').each(function () {
@@ -369,13 +366,15 @@ $(function () {
         }
 
         function loadList(params) {
+            clearTimeout(pageTimer);
+            clearTimeout(searchTimer);
             currentParams = params;
 
             $.get(indexUrl, params, function (res) {
+                if (res.current_page > res.last_page) return loadList({ ...params, page: res.last_page });
                 renderRows(res.data, res);
                 renderPaginationInfo(res);
                 updateSortIcons(res.sort, res.direction);
-                $('#search-reset').toggleClass('hidden', !res.search);
                 lastPage = res.last_page;
             });
         }
@@ -434,18 +433,6 @@ $(function () {
         $('#search-reset').on('click', function () {
             $('#search-input').val('');
             loadList({});
-        });
-
-        // ===== Pagination =====
-        $('#page-prev').on('click', function () { goToPage((currentParams.page || 1) * 1 - 1); });
-        $('#page-next').on('click', function () { goToPage((currentParams.page || 1) * 1 + 1); });
-
-        $('#page-input').on('keyup', function () {
-            clearTimeout(pageTimer);
-            const val = parseInt($(this).val(), 10);
-            pageTimer = setTimeout(function () {
-                if (!isNaN(val)) goToPage(val);
-            }, 400);
         });
 
         // ===== Modal Tambah/Edit =====
@@ -558,7 +545,6 @@ $(function () {
         const shouldOpenCreate = currentParams.action === 'create';
         delete currentParams.action;
         let searchTimer = null;
-        let pageTimer = null;
         let daftar = {};
         let lastPage = 1;
 
@@ -634,16 +620,7 @@ $(function () {
             });
         }
 
-        function renderPaginationInfo(meta) {
-            const from = meta.total === 0 ? 0 : (meta.current_page - 1) * meta.per_page + 1;
-            const to = Math.min(meta.current_page * meta.per_page, meta.total);
-
-            $('#pagination-info').text(`Menampilkan ${from} sampai ${to} dari ${meta.total} data`);
-            $('#page-input').val(meta.current_page);
-            $('#page-total').text(meta.last_page);
-            $('#page-prev').prop('disabled', meta.current_page <= 1);
-            $('#page-next').prop('disabled', meta.current_page >= meta.last_page);
-        }
+        const renderPaginationInfo = initPagination(goToPage);
 
         function updateSortIcons(sort, direction) {
             $('.sort-th').each(function () {
@@ -717,20 +694,6 @@ $(function () {
         // ===== Filter status (admin) =====
         $('#status-filter').on('change', function () {
             loadList($.extend({}, currentParams, { status: $(this).val(), page: 1 }));
-        });
-
-        // ===== Pagination =====
-        $('#page-prev').on('click', function () { goToPage((currentParams.page || 1) * 1 - 1); });
-        $('#page-next').on('click', function () { goToPage((currentParams.page || 1) * 1 + 1); });
-
-        $('#page-input').on('input', function () {
-            clearTimeout(pageTimer);
-            this.value = this.value.replace(/\D/g, '');
-            if (!this.value) return;
-            const page = Number(this.value);
-            pageTimer = setTimeout(() => goToPage(page), 400);
-        }).on('blur', function () {
-            if (!this.value) this.value = currentParams.page || 1;
         });
 
         // ===== Mahasiswa: buka modal ajukan surat =====

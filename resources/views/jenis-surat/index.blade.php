@@ -20,7 +20,7 @@
         data-update-url="{{ route('jenis-surat.update', ':id') }}"
         data-delete-url="{{ route('jenis-surat.destroy', ':id') }}"
     >
-        @include('partials.search-bar')
+        @include('partials.search-bar', ['placeholder' => 'Cari nama atau kode surat...'])
 
         <table class="w-full bg-white rounded-2xl shadow overflow-hidden">
             <thead class="bg-slate-800 text-white">
@@ -39,15 +39,7 @@
             </tbody>
         </table>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
-            <div id="pagination-info"></div>
-            <div class="flex items-center gap-1">
-                <button type="button" id="page-prev" class="px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">&lsaquo;</button>
-                <input type="number" id="page-input" min="1" class="w-14 text-center border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                <span>dari <span id="page-total">1</span></span>
-                <button type="button" id="page-next" class="px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">&rsaquo;</button>
-            </div>
-        </div>
+        @include('partials.pagination')
     </div>
 
     <div id="jenis-surat-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
