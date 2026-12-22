@@ -59,36 +59,13 @@ class DashboardController extends Controller
     {
         $student = $user->student;
 
-        $pengajuanTerbaru = $student
-            ? $student->pengajuanSurat()
-                ->with('jenisSurat')
-                ->latest()
-                ->take(5)
-                ->get()
-            : collect();
+        $pengajuanTerbaru = $student?->pengajuanSurat()
+            ->with('jenisSurat:id,nama')
+            ->latest()
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get() ?? collect();
 
-        $totalPengajuan = $student
-            ? $student->pengajuanSurat()->count()
-            : 0;
-
-        $pengajuanPending = $student
-            ? $student->pengajuanSurat()
-                ->whereIn('status', ['diajukan', 'diproses'])
-                ->count()
-            : 0;
-
-        $pengajuanDisetujui = $student
-            ? $student->pengajuanSurat()
-                ->where('status', 'disetujui')
-                ->count()
-            : 0;
-
-        return view('dashboard', compact(
-            'student',
-            'pengajuanTerbaru',
-            'totalPengajuan',
-            'pengajuanPending',
-            'pengajuanDisetujui'
-        ));
+        return view('beranda', compact('student', 'pengajuanTerbaru'));
     }
 }

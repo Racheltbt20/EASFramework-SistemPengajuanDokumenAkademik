@@ -1,4 +1,4 @@
-@if (auth()->user()->role === 'admin')
+@if (auth()->user()?->role === 'admin')
 
     {{-- SIDEBAR ADMIN --}}
     @php
@@ -193,79 +193,73 @@
     </div>
 
 @else
+    @php
+        $user = auth()->user();
+        $home = route($user ? 'dashboard' : 'beranda');
+        $menu = [
+            'Beranda' => $home,
+            'Ajukan Surat' => route('pengajuan-surat.index', ['action' => 'create']),
+            'Riwayat Pengajuan' => route('pengajuan-surat.index'),
+        ];
+        $aktif = request()->routeIs('pengajuan-surat.*')
+            ? (request('action') === 'create' ? 'Ajukan Surat' : 'Riwayat Pengajuan')
+            : 'Beranda';
+    @endphp
 
-    {{-- NAVBAR MAHASISWA --}}
-    <nav class="bg-white border-b border-slate-200 shadow-sm relative">
-        <div class="max-w-5xl mx-auto px-8 py-3 grid grid-cols-3 items-center">
-
-            <span class="font-bold text-slate-800 justify-self-start">
-                Sistem Pengajuan Surat Akademik
-            </span>
-
-            <div class="flex items-center gap-2 justify-self-center">
-
-                <a href="{{ route('dashboard') }}"
-                   class="px-3 py-2 rounded-lg text-sm font-medium transition
-                   {{ request()->routeIs('dashboard')
-                       ? 'bg-teal-50 text-teal-700'
-                       : 'text-slate-600 hover:bg-slate-100' }}">
-                    Dashboard
-                </a>
-
-                <a href="{{ route('pengajuan-surat.index') }}"
-                   class="px-3 py-2 rounded-lg text-sm font-medium transition
-                   {{ request()->routeIs('pengajuan-surat.*')
-                       ? 'bg-teal-50 text-teal-700'
-                       : 'text-slate-600 hover:bg-slate-100' }}">
-                    Ajukan Surat
-                </a>
-
-            </div>
-
-            <div class="relative justify-self-end">
-
-                <button
-                    onclick="document.getElementById('user-menu').classList.toggle('hidden'); document.getElementById('chevron').classList.toggle('rotate-180')"
-                    class="flex items-center gap-2 text-sm text-slate-700
-                           hover:bg-slate-100 px-3 py-1.5 rounded-lg transition"
-                >
-                    <span>{{ auth()->user()->name }}</span>
-
-                    <svg id="chevron"
-                         class="w-4 h-4 transition-transform duration-200"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor">
-
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M19 9l-7 7-7-7" />
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-100">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between">
+            <a href="{{ $home }}" class="flex items-center gap-2.5">
+                <div class="size-9 bg-teal-600 rounded-lg flex items-center justify-center">
+                    <svg class="size-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h5"/>
                     </svg>
-                </button>
-
-                <div id="user-menu"
-                     class="hidden absolute right-0 mt-2 w-40 bg-white
-                            border border-slate-200 rounded-xl shadow-lg
-                            py-1 z-50">
-
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-
-                        <button type="submit"
-                                class="w-full text-left px-4 py-2 text-sm
-                                       text-rose-600 hover:bg-rose-50
-                                       rounded-lg transition">
-                            Logout
-                        </button>
-
-                    </form>
-
                 </div>
+                <span class="text-lg font-bold tracking-tight">Surat Akademik</span>
+            </a>
 
-            </div>
+            @guest
+                <a href="{{ route('login', ['langsung' => 1]) }}" class="ml-auto md:ml-0 md:order-last px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg transition">
+                    Masuk
+                </a>
+            @else
+                <details class="relative ml-auto md:ml-0 md:order-last group">
+                    <summary class="flex items-center gap-2 cursor-pointer list-none text-sm font-medium text-slate-700">
+                        <span class="size-9 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-semibold">
+                            {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
+                        </span>
+                        <span class="hidden lg:block max-w-36 truncate">{{ $user->name }}</span>
+                        <svg class="size-4 transition group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </summary>
+                    <div class="absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-lg shadow-md text-sm">
+                        <div class="px-4 py-3 border-b border-slate-100">
+                            <p class="font-semibold truncate">{{ $user->name }}</p>
+                            <p class="text-xs text-slate-500 truncate mt-1">{{ $user->email }}</p>
+                        </div>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-4 py-3 text-rose-600 hover:bg-rose-50 cursor-pointer transition">Logout</button>
+                        </form>
+                    </div>
+                </details>
+            @endguest
 
+            <button type="button" aria-label="Menu navigasi" aria-controls="menu" aria-expanded="false" class="peer md:hidden ml-3 p-1.5 text-slate-600" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'false')">
+                <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+
+            <nav id="menu" class="invisible grid w-full grid-rows-[0fr] transition-all duration-300 peer-aria-expanded:visible peer-aria-expanded:grid-rows-[1fr] md:visible md:block md:w-auto">
+                <div class="min-h-0 overflow-hidden md:flex md:items-center md:gap-8 text-sm font-medium">
+                    @foreach ($menu as $label => $url)
+                        <a href="{{ $url }}" class="block py-3 transition {{ $aktif === $label ? 'text-teal-700 font-semibold' : 'text-slate-600 hover:text-teal-700' }}">
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </div>
+            </nav>
         </div>
-    </nav>
-
+    </header>
 @endif

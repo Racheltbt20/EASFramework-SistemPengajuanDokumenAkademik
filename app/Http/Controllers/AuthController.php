@@ -8,8 +8,12 @@ use Illuminate\Support\Facades\Cache;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
+        if ($request->boolean('langsung')) {
+            $request->session()->forget('url.intended');
+        }
+
         return view('login');
     }
 
@@ -39,13 +43,21 @@ class AuthController extends Controller
             Cache::forget($attemptKey);
             $request->session()->regenerate();
 
+            $tujuan = $request->session()->pull('url.intended');
+            $halamanMahasiswa = [
+                route('pengajuan-surat.index'),
+                route('pengajuan-surat.index', ['action' => 'create']),
+            ];
+
+            $redirect = $request->user()->role === 'mahasiswa'
+                && in_array($tujuan, $halamanMahasiswa, true)
+                ? $tujuan : route('dashboard');
+
             if ($request->ajax()) {
-                return response()->json([
-                    'redirect' => route('dashboard'),
-                ]);
+                return response()->json(['redirect' => $redirect]);
             }
 
-            return redirect()->route('dashboard');
+            return redirect()->to($redirect);
         }
 
         // gagal: catat percobaan
@@ -88,6 +100,6 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('login');
+        return redirect()->route('beranda');
     }
 }
