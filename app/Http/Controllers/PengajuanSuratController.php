@@ -9,6 +9,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\PengajuanSuratExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Validation\Rule;
+use App\Models\JenisSurat;
+use Illuminate\Support\Arr;
 
 class PengajuanSuratController extends Controller
 {
@@ -67,25 +69,73 @@ class PengajuanSuratController extends Controller
         ]);
     }
 
+    public function create(Request $request)
+    {
+        $student = $request->user()->student;
+        abort_unless($student, 403);
+
+        $jenisSuratList = JenisSurat::orderBy('nama')->get(['id', 'nama']);
+
+        return view('pengajuan-surat.create', compact('student', 'jenisSuratList'));
+    }
+
     public function store(Request $request)
     {
+        $student = $request->user()->student;
+        abort_unless($student, 403);
+
         $data = $request->validate([
-            'jenis_surat_id' => ['required', 'integer', Rule::exists('jenis_surat', 'id')->whereNull('deleted_at')],
-            'keperluan' => 'required|string|max:500',
+            'jenis_surat_id' => ['required', 'integer', Rule::exists('jenis_surat', 'id')->withoutTrashed()],
+            'keperluan' => 'required|string|max:250',
         ]);
 
-        $student = Auth::user()->student;
-
-        $pengajuan = PengajuanSurat::create([
+        $student->pengajuanSurat()->create([
             ...$data,
-            'student_id' => $student->id,
             'status' => 'diajukan',
         ]);
 
-        return response()->json([
-            'message' => 'Pengajuan surat berhasil dikirim!',
-            'data' => $pengajuan->load(['student', 'jenisSurat']),
-        ], 201);
+        $request->session()->flash('success', 'Pengajuan surat berhasil dikirim.');
+
+        if ($request->ajax()) {
+            return response()->json(['redirect' => route('pengajuan-surat.riwayat')], 201);
+        }
+
+        return redirect()->route('pengajuan-surat.riwayat');
+    }
+
+    public function riwayat(Request $request)
+    {
+        $student = $request->user()->student;
+        abort_unless($student, 403);
+
+        $request->validate([
+            'search' => 'nullable|string|max:100',
+            'status' => 'nullable|in:diajukan,disetujui,ditolak',
+            'urut' => 'nullable|in:asc,desc',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        $query = $student->pengajuanSurat()->with('jenisSurat:id,nama');
+
+        if ($request->filled('search')) {
+            $query->whereHas('jenisSurat', fn ($q) =>
+                $q->where('nama', 'like', '%' . $request->search . '%')
+            );
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $riwayat = $query->orderBy('created_at', $request->urut ?: 'desc')
+            ->orderByDesc('id')->paginate(10);
+
+        $meta = Arr::only($riwayat->toArray(), [
+            'current_page', 'last_page', 'per_page', 'total', 'from', 'to',
+        ]);
+
+        return view('pengajuan-surat.riwayat', compact('riwayat', 'meta'))
+            ->fragmentIf($request->ajax(), 'tabel');
     }
 
     public function updateStatus(Request $request, PengajuanSurat $pengajuan)

@@ -198,12 +198,14 @@
         $home = route($user ? 'dashboard' : 'beranda');
         $menu = [
             'Beranda' => $home,
-            'Ajukan Surat' => route('pengajuan-surat.index', ['action' => 'create']),
-            'Riwayat Pengajuan' => route('pengajuan-surat.index'),
+            'Ajukan Surat' => route('pengajuan-surat.create'),
+            'Riwayat Pengajuan' => route('pengajuan-surat.riwayat'),
         ];
-        $aktif = request()->routeIs('pengajuan-surat.*')
-            ? (request('action') === 'create' ? 'Ajukan Surat' : 'Riwayat Pengajuan')
-            : 'Beranda';
+        $aktif = match (request()->route()->getName()) {
+            'pengajuan-surat.create' => 'Ajukan Surat',
+            'pengajuan-surat.riwayat' => 'Riwayat Pengajuan',
+            default => 'Beranda',
+        };
     @endphp
 
     <header class="sticky top-0 z-30 bg-white border-b border-slate-100">

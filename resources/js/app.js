@@ -799,6 +799,80 @@ $(function () {
         }
     }
 
+    // Halaman Ajukan Surat
+    if ($('#ajukan-form').length) {
+        const $form = $('#ajukan-form');
+        const $btn = $form.find('button[type="submit"]');
+
+        $('#keperluan').on('input', function () {
+            $('#jumlah-karakter').text(this.value.length);
+        }).trigger('input');
+
+        $form.on('submit', function (e) {
+            e.preventDefault();
+            if ($btn.prop('disabled')) return;
+
+            $('#ajukan-error').text('');
+            $btn.prop('disabled', true).text('Mengirim...');
+
+            $.post($form.attr('action'), $form.serialize())
+                .done(res => {
+                    window.location.href = res.redirect;
+                })
+                .fail(xhr => {
+                    const errors = xhr.responseJSON?.errors;
+                    const pesan = errors
+                        ? Object.values(errors).flat()[0]
+                        : 'Pengajuan gagal dikirim. Silakan coba lagi.';
+
+                    $('#ajukan-error').text(pesan);
+                    $btn.prop('disabled', false).text('Kirim Pengajuan');
+                });
+        });
+    }
+
+    // Halaman Riwayat Pengajuan
+    if ($('#tabel-riwayat').length) {
+        const $hasil = $('#tabel-riwayat');
+        const $filter = $('#filter-riwayat');
+        const render = initPagination(muat);
+        const update = () => render($hasil.find('[data-meta]').data('meta'));
+        let xhr, timer;
+
+        function muat(page = 1) {
+            clearTimeout(timer);
+            xhr?.abort();
+
+            const url = $filter.attr('action') + '?' + $filter.serialize() + '&page=' + page;
+            $('#error-riwayat').text('');
+
+            xhr = $.get(url).done(html => {
+                $hasil.html(html);
+                update();
+                history.replaceState(null, '', url);
+            }).fail((res, status) => {
+                if (status !== 'abort') {
+                    update();
+                    $('#error-riwayat').text('Riwayat gagal dimuat. Coba lagi.');
+                }
+            });
+        }
+
+        $filter.on('submit', function (e) {
+            e.preventDefault();
+            muat();
+        });
+
+        $filter.on('change', 'select', () => muat());
+
+        $filter.on('input', 'input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => muat(), 350);
+        });
+
+        update();
+    }
+
     // ========================================
     // Halaman Login
     // ========================================

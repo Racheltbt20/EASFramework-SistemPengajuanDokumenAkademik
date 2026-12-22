@@ -20,17 +20,19 @@ Route::middleware(['auth', 'nocache'])->group(function () {
         Route::put('/jenis-surat/{jenisSurat}', [JenisSuratController::class, 'update'])->name('jenis-surat.update');
         Route::delete('/jenis-surat/{jenisSurat}', [JenisSuratController::class, 'destroy'])->name('jenis-surat.destroy');
 
+        Route::get('/pengajuan-surat', [PengajuanSuratController::class, 'index'])->name('pengajuan-surat.index');
         Route::patch('/pengajuan-surat/{pengajuan}/status', [PengajuanSuratController::class, 'updateStatus'])->name('pengajuan-surat.update-status');
         Route::get('/pengajuan-surat/export', [PengajuanSuratController::class, 'exportXlsx'])->name('pengajuan-surat.export');
     });
 
     // Pengajuan surat — index bisa diakses admin & mahasiswa
-    Route::get('/pengajuan-surat', [PengajuanSuratController::class, 'index'])->name('pengajuan-surat.index');
     Route::get('/pengajuan-surat/{pengajuan}/download', [PengajuanSuratController::class, 'downloadSurat'])->name('pengajuan-surat.download');    
 
-    // Store cuma mahasiswa yang boleh ajukan surat
+    // Role Mahasiswa
     Route::middleware('role:mahasiswa')->group(function () {
+        Route::get('/ajukan-surat', [PengajuanSuratController::class, 'create'])->name('pengajuan-surat.create');
         Route::post('/pengajuan-surat', [PengajuanSuratController::class, 'store'])->name('pengajuan-surat.store');
+        Route::get('/riwayat-pengajuan', [PengajuanSuratController::class, 'riwayat'])->name('pengajuan-surat.riwayat');
     });
 });
 

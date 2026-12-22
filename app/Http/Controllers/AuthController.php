@@ -45,8 +45,8 @@ class AuthController extends Controller
 
             $tujuan = $request->session()->pull('url.intended');
             $halamanMahasiswa = [
-                route('pengajuan-surat.index'),
-                route('pengajuan-surat.index', ['action' => 'create']),
+                route('pengajuan-surat.create'),
+                route('pengajuan-surat.riwayat'),
             ];
 
             $redirect = $request->user()->role === 'mahasiswa'

@@ -8,8 +8,8 @@
 </head>
 <body class="bg-white text-slate-800">
 @php
-    $ajukan = route('pengajuan-surat.index', ['action' => 'create']);
-    $riwayat = route('pengajuan-surat.index');
+    $ajukan = route('pengajuan-surat.create');
+    $riwayat = route('pengajuan-surat.riwayat');
     $alur = [
         'Masuk' => 'Gunakan akun mahasiswa yang telah diberikan oleh admin.',
         'Ajukan Surat' => 'Pilih jenis surat dan isi keperluan pengajuan.',
