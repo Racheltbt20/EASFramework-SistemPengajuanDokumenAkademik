@@ -12,6 +12,7 @@ class AuthController extends Controller
     {
         if ($request->boolean('langsung')) {
             $request->session()->forget('url.intended');
+            return redirect()->route('login');
         }
 
         return view('login');

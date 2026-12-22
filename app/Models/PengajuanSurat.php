@@ -18,7 +18,6 @@ class PengajuanSurat extends Model
         'status',
         'catatan_admin',
         'nomor_surat',
-        'file_path',
         'tanggal_diproses',
     ];
 
