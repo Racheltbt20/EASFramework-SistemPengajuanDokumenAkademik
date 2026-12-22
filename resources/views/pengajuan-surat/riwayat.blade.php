@@ -3,10 +3,7 @@
 @section('title', 'Riwayat Pengajuan')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
-        <h1 class="text-2xl font-bold tracking-tight">Riwayat Pengajuan</h1>
-        <a href="{{ route('pengajuan-surat.create') }}" class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg transition">Ajukan Surat</a>
-    </div>
+    <h1 class="text-2xl font-bold tracking-tight mb-8">Riwayat Pengajuan</h1>
 
     @if (session('success'))
         <x-alert>{{ session('success') }}</x-alert>

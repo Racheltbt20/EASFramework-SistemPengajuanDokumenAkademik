@@ -37,7 +37,6 @@
                 <div>
                     <label for="keperluan" class="block text-sm font-medium mb-2">Keperluan</label>
                     <textarea id="keperluan" name="keperluan" required maxlength="250" placeholder="Jelaskan keperluan pengajuan surat..." class="w-full h-36 resize-none overflow-y-auto border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">{{ old('keperluan') }}</textarea>
-                    <p class="text-xs text-slate-400 text-right mt-1"><span id="jumlah-karakter">0</span>/250</p>
                 </div>
 
                 <p id="ajukan-error" role="alert" class="text-sm text-rose-600 empty:hidden">{{ $errors->first() }}</p>
@@ -47,7 +46,7 @@
                 @endif
 
                 <div class="flex items-center justify-end gap-3">
-                    <a href="{{ route('dashboard') }}" class="px-5 py-2.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50 transition">Batal</a>
+                    <button type="button" id="batal-ajukan" class="px-5 py-2.5 border border-slate-300 rounded-lg text-sm hover:bg-slate-50 cursor-pointer transition">Batal</button>
                     <button type="submit" @disabled($jenisSuratList->isEmpty()) class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm rounded-lg transition cursor-pointer disabled:opacity-50">
                         Kirim Pengajuan
                     </button>

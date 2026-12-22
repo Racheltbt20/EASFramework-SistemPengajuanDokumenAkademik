@@ -25,7 +25,7 @@ Route::middleware(['auth', 'nocache'])->group(function () {
         Route::get('/pengajuan-surat/export', [PengajuanSuratController::class, 'exportXlsx'])->name('pengajuan-surat.export');
     });
 
-    // Pengajuan surat — index bisa diakses admin & mahasiswa
+    // Download surat untuk admin dan mahasiswa
     Route::get('/pengajuan-surat/{pengajuan}/download', [PengajuanSuratController::class, 'downloadSurat'])->name('pengajuan-surat.download');    
 
     // Role Mahasiswa

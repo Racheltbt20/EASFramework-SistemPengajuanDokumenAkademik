@@ -16,14 +16,9 @@ class PengajuanSuratController extends Controller
 {
     public function index(Request $request)
     {
-        $user = Auth::user();
 
         if ($request->ajax()) {
             $query = PengajuanSurat::with(['student', 'jenisSurat']);
-
-            if ($user->role === 'mahasiswa') {
-                $query->where('student_id', $user->student->id);
-            }
 
             $search = $request->query('search');
             $status = $request->query('status');
@@ -58,15 +53,10 @@ class PengajuanSuratController extends Controller
                 'direction' => $direction,
                 'search' => $search,
                 'status' => $status,
-                'role' => $user->role,
             ]);
         }
 
-        return view('pengajuan-surat.index', [
-            'jenisSuratList' => $user->role === 'mahasiswa'
-                ? \App\Models\JenisSurat::orderBy('nama')->get()
-                : collect(),
-        ]);
+        return view('pengajuan-surat.index');
     }
 
     public function create(Request $request)
@@ -134,8 +124,9 @@ class PengajuanSuratController extends Controller
             'current_page', 'last_page', 'per_page', 'total', 'from', 'to',
         ]);
 
-        return view('pengajuan-surat.riwayat', compact('riwayat', 'meta'))
-            ->fragmentIf($request->ajax(), 'tabel');
+        $view = view('pengajuan-surat.riwayat', compact('riwayat', 'meta'));
+
+        return $view->fragmentIf($request->ajax(), 'tabel');
     }
 
     public function updateStatus(Request $request, PengajuanSurat $pengajuan)
