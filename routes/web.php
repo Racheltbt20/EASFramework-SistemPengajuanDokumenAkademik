@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'nocache'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Data mahasiswa — kelola master data
+    // Role Admin - kelola master data
     Route::middleware('role:admin')->group(function () {
         Route::get('/students', [StudentController::class, 'index'])->name('students.index');
         Route::resource('students', StudentController::class)->except(['index', 'show', 'create', 'edit']);

@@ -16,9 +16,9 @@
 <body>
 
     <div class="kop">
-        <h2>UNIVERSITAS CONTOH</h2>
+        <h2>UNIVERSITAS SURATANG</h2>
         <p>Fakultas Ilmu Komputer</p>
-        <p>Jl. Contoh No. 123, Kota Contoh</p>
+        <p>Jl. Kenangan No. 123, Kota Adalah</p>
     </div>
 
     <p class="judul">{{ strtoupper($pengajuan->jenisSurat->nama) }}</p>
@@ -43,7 +43,7 @@
         <p>{{ now()->translatedFormat('d F Y') }}</p>
         <p>Kepala Program Studi,</p>
         <br><br><br>
-        <p><u>Dr. Contoh Nama, S.Kom., M.Kom.</u></p>
+        <p><u>Dr. Doom Didam, S.Kom., M.Kom.</u></p>
         <p>NIP. 123456789</p>
     </div>
 

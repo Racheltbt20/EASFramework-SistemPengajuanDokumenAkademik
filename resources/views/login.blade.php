@@ -43,7 +43,7 @@
                     @csrf
                     <x-form-field label="Email" name="email" type="email" placeholder="Masukkan email" autocomplete="username" :show-error="false" required />
                     <x-form-field label="Password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" :show-error="false" required />
-                    <button id="login-btn" type="submit" class="w-full mt-2 py-3 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg transition cursor-pointer">
+                    <button id="login-btn" type="submit" class="w-full mt-2 py-3 bg-teal-700 enabled:hover:bg-teal-800 text-white font-semibold rounded-lg transition enabled:cursor-pointer disabled:cursor-not-allowed">
                         Masuk
                     </button>
                 </form>

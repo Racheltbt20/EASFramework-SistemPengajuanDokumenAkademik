@@ -6,7 +6,7 @@
     <h1 class="text-2xl font-bold tracking-tight mb-8">Riwayat Pengajuan</h1>
 
     @if (session('success'))
-        <x-alert>{{ session('success') }}</x-alert>
+        <x-alert :dismissible="true">{{ session('success') }}</x-alert>
     @endif
 
     {{-- Pencarian dan filter --}}
@@ -59,7 +59,7 @@
                                     <button type="button" onclick="this.nextElementSibling.showModal()" class="px-4 py-2 rounded-md bg-slate-700 hover:bg-slate-800 text-white font-semibold cursor-pointer transition">Detail</button>
 
                                     {{-- Modal detail --}}
-                                    <dialog class="m-auto w-[92%] max-w-lg max-h-[85dvh] overflow-y-auto p-7 rounded-xl text-left text-slate-800 backdrop:bg-slate-900/45">
+                                    <dialog closedby="any" class="m-auto w-[92%] max-w-lg max-h-[85dvh] overflow-y-auto p-7 rounded-xl text-left text-slate-800 backdrop:bg-slate-900/45">
                                         <h2 class="text-lg font-bold mb-6">Detail Pengajuan</h2>
                                         <dl class="space-y-5">
                                             <div>

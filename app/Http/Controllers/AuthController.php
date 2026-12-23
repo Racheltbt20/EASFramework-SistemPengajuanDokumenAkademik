@@ -30,10 +30,8 @@ class AuthController extends Controller
         $lockKey = "login-lock:{$ip}";
 
         $maxAttempts = 3;
-        // lama lockout
-        $lockSeconds = 120;
-        // counter kegagalan
-        $attemptWindow = 1800;
+        $lockSeconds = 120; // lama lockout
+        $attemptWindow = 1800; // counter kegagalan
 
         // masih dalam masa lockout?
         if ($lockedUntil = Cache::get($lockKey)) {

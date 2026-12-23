@@ -16,7 +16,6 @@ class PengajuanSuratController extends Controller
 {
     public function index(Request $request)
     {
-
         if ($request->ajax()) {
             $query = PengajuanSurat::with(['student', 'jenisSurat']);
 
